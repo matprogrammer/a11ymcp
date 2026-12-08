@@ -75,7 +75,45 @@ code --add-mcp '{"name":"a11y","command":"npx","args":["-y","a11y-agent-mcp"]}'
 }
 ```
 
-Then ask your agent something like: *"Using the a11y MCP, audit the accessibility of http://localhost:3000/ and list the issues by priority. Don't change any code yet."* Or use the built-in prompt: `/a11y-fix` in Claude Code.
+## How to use it
+
+Start your site (e.g. `npm run dev`), open your agent in the project folder and ask in plain language. You don't need to name the tools: the agent picks them. Some examples:
+
+**General review (no code changes)**
+
+> Using the a11y MCP, audit http://localhost:3000 with audit_page, keyboard_walk, screen_reader_transcript and check_visual. List the issues by priority, don't change any code yet.
+
+**Find and fix**
+
+> Check the accessibility of http://localhost:3000/checkout with the a11y MCP, fix the problems in the code starting with the most severe, verify again, and tell me what you fixed and who it helps.
+
+**A whole flow with the keyboard**
+
+> Use check_flow on http://localhost:3000: open the menu, go to a product, add it to the cart and open the cart. Tell me whether a keyboard-only user can complete it.
+
+**A state that needs interaction (modal, menu, errors)**
+
+> Audit the login modal on http://localhost:3000: open it with the "Sign in" button, submit the empty form, and check how errors are shown and announced.
+
+**Dark mode and mobile**
+
+> Check the contrast of http://localhost:3000 in dark mode and on mobile.
+
+**The whole site**
+
+> Use audit_site on http://localhost:3000 with 20 pages and tell me which problems repeat and which shared component to fix them in.
+
+**Colors and design tokens**
+
+> Check the colors in `tailwind.config.js` with check_palette and tell me which combinations I can use for text.
+
+> I need a gray for secondary text on `#f8fafc`, similar to `#94a3b8`, that passes AA.
+
+**What a screen reader hears**
+
+> Show me with screen_reader_transcript in speech mode how a screen reader reads http://localhost:3000/product/1.
+
+In Claude Code you can also use the built-in prompts: `/mcp__a11y__a11y-fix` (audit → fix → verify) and `/mcp__a11y__a11y-review` (report only).
 
 ## Tools
 

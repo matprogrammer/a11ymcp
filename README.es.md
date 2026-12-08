@@ -77,7 +77,45 @@ code --add-mcp '{"name":"a11y","command":"npx","args":["-y","a11y-agent-mcp"],"e
 
 `A11YMCP_LANG=es` hace que los reportes salgan en español por defecto (igual el agente elige el idioma de la conversación con el parámetro `lang`).
 
-Después pedile al agente, por ejemplo: *"Usando el MCP a11y, auditá la accesibilidad de http://localhost:3000/ y decime los problemas por prioridad. No cambies código todavía"*. O usá el prompt incluido: `/a11y-fix` en Claude Code.
+## Cómo usarlo
+
+Levantá tu sitio (por ejemplo `npm run dev`), abrí tu agente en la carpeta del proyecto y pedile lo que necesites en lenguaje natural. No hace falta nombrar las tools: el agente elige cuáles usar. Algunos ejemplos:
+
+**Revisión general (sin tocar código)**
+
+> Con el MCP a11y, auditá http://localhost:3000 con audit_page, keyboard_walk, screen_reader_transcript y check_visual. Listame los problemas por prioridad, sin cambiar código todavía.
+
+**Encontrar y arreglar**
+
+> Revisá la accesibilidad de http://localhost:3000/checkout con el MCP a11y, arreglá los problemas en el código empezando por los más graves, volvé a verificar y contame qué arreglaste y a quién beneficia.
+
+**Un flujo completo con teclado**
+
+> Usá check_flow en http://localhost:3000: abrí el menú, entrá a un producto, agregalo al carrito y abrí el carrito. Decime si alguien que usa solo teclado puede completarlo.
+
+**Un estado que requiere interacción (modal, menú, errores)**
+
+> Auditá el modal de login de http://localhost:3000: abrilo con el botón "Ingresar", enviá el formulario vacío y revisá cómo se muestran y anuncian los errores.
+
+**Modo oscuro y mobile**
+
+> Revisá el contraste de http://localhost:3000 en modo oscuro y en mobile.
+
+**Todo el sitio**
+
+> Usá audit_site en http://localhost:3000 con 20 páginas y decime qué problemas se repiten y en qué componente compartido conviene arreglarlos.
+
+**Colores y tokens de diseño**
+
+> Revisá con check_palette los colores de `tailwind.config.js` y decime qué combinaciones puedo usar para texto.
+
+> Necesito un gris para texto secundario sobre `#f8fafc` parecido a `#94a3b8` que cumpla AA.
+
+**Lo que escucha un lector de pantalla**
+
+> Mostrame con screen_reader_transcript en modo speech cómo lee un lector de pantalla http://localhost:3000/producto/1.
+
+En Claude Code también podés usar los prompts incluidos: `/mcp__a11y__a11y-fix` (auditar → arreglar → verificar) y `/mcp__a11y__a11y-review` (solo reporte).
 
 ## Tools
 
