@@ -21,7 +21,7 @@ function getBrowser(): Promise<Browser> {
 }
 
 /**
- * Quien instala con `npx a11ymcp` no tiene el Chromium de Playwright.
+ * Quien instala con `npx a11y-agent-mcp` no tiene el Chromium de Playwright.
  * Orden de búsqueda:
  *   0. A11YMCP_BROWSER_PATH: ruta explícita a un ejecutable de Chrome/Chromium.
  *   1. Chromium de Playwright, si ya está descargado.
@@ -40,7 +40,7 @@ async function launchBrowser(): Promise<Browser> {
     for (const channel of ["chrome", "msedge"]) {
       try {
         const b = await chromium.launch({ headless, channel });
-        console.error(`a11ymcp: usando ${channel} del sistema`);
+        console.error(`a11y-agent-mcp: usando ${channel} del sistema`);
         return b;
       } catch {
         // no está instalado: probamos el siguiente
@@ -48,7 +48,7 @@ async function launchBrowser(): Promise<Browser> {
     }
   }
 
-  console.error("a11ymcp: no encontré Chrome; descargando Chromium (una sola vez, ~100 MB)…");
+  console.error("a11y-agent-mcp: no encontré Chrome; descargando Chromium (una sola vez, ~100 MB)…");
   await installChromium();
   return chromium.launch({ headless });
 }

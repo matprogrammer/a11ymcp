@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * a11ymcp: servidor MCP de accesibilidad.
+ * a11y-agent-mcp: servidor MCP de accesibilidad.
  *
  * Cómo funciona MCP, en corto:
  *  - El cliente (Claude Code, Cursor, etc.) lanza este proceso y habla con él por stdin/stdout
@@ -19,7 +19,7 @@ import { registerKeyboardWalk } from "./tools/keyboardWalk.js";
 import { registerScreenReader } from "./tools/screenReader.js";
 
 const server = new McpServer(
-  { name: "a11ymcp", version: "0.1.0" },
+  { name: "a11y-agent-mcp", version: "0.1.0" },
   {
     // Las instrucciones se le pasan al modelo cuando se conecta el servidor.
     instructions:
@@ -43,4 +43,4 @@ process.on("SIGTERM", shutdown);
 process.stdin.on("close", shutdown);
 
 await server.connect(new StdioServerTransport());
-console.error("a11ymcp listo (stdio)");
+console.error("a11y-agent-mcp listo (stdio)");

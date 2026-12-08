@@ -1,4 +1,4 @@
-# a11ymcp
+# a11y-agent-mcp
 
 Servidor MCP que le da a tu agente de código (Claude Code, Cursor, VS Code, Windsurf…) la capacidad de **verificar y corregir accesibilidad** mientras escribe UI. No hace falta saber de accesibilidad: el agente audita, arregla y te explica a quién beneficia cada cambio.
 
@@ -9,7 +9,7 @@ Requiere **Node 22.12 o superior**.
 **Claude Code**
 
 ```bash
-claude mcp add a11y -- npx -y a11ymcp
+claude mcp add a11y -- npx -y a11y-agent-mcp
 ```
 
 **Cursor, VS Code, Windsurf, Claude Desktop**: agregá esto a la configuración de MCP:
@@ -17,7 +17,7 @@ claude mcp add a11y -- npx -y a11ymcp
 ```json
 {
   "mcpServers": {
-    "a11y": { "command": "npx", "args": ["-y", "a11ymcp"] }
+    "a11y": { "command": "npx", "args": ["-y", "a11y-agent-mcp"] }
   }
 }
 ```
@@ -26,7 +26,7 @@ Después pedile al agente, por ejemplo: *"Revisá la accesibilidad de http://loc
 
 ### Navegador
 
-a11ymcp necesita un navegador basado en Chromium y lo busca en este orden:
+a11y-agent-mcp necesita un navegador basado en Chromium y lo busca en este orden:
 
 1. `A11YMCP_BROWSER_PATH`, si la definís (ruta a un ejecutable de Chrome o Chromium).
 2. El Chromium de Playwright, si ya lo tenés instalado.

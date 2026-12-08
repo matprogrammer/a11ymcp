@@ -1,5 +1,5 @@
 {
-  "name": "a11ymcp",
+  "name": "a11y-agent-mcp",
   "version": "0.1.0",
   "description": "MCP server that lets AI coding agents audit and fix web accessibility: axe-core (WCAG 2.2), keyboard-only walk and screen reader transcript. Explicaciones en español.",
   "repository": {
@@ -12,7 +12,7 @@
   },
   "type": "module",
   "bin": {
-    "a11ymcp": "dist/index.js"
+    "a11y-agent-mcp": "dist/index.js"
   },
   "files": [
     "dist"
