@@ -24,7 +24,7 @@
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
-    "test": "npm run build && node --test --test-concurrency=1 test/",
+    "test": "npm run build && node --test --test-concurrency=1 test/*.test.mjs",
     "test:unit": "npm run build && node --test test/unit.test.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "prepublishOnly": "npm run build && npm test"
