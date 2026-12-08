@@ -1,0 +1,47 @@
+{
+  "name": "a11ymcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets AI coding agents audit and fix web accessibility: axe-core (WCAG 2.2), keyboard-only walk and screen reader transcript. Explicaciones en español.",
+  "type": "module",
+  "bin": {
+    "a11ymcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
+    "test:smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright": "^1.65.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.0.2"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "accessibility",
+    "a11y",
+    "wcag",
+    "axe-core",
+    "playwright",
+    "screen-reader",
+    "keyboard",
+    "claude",
+    "cursor"
+  ]
+}

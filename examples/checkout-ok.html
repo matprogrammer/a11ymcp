@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Checkout · Tienda</title>
+  <style>
+    body { font-family: system-ui; margin: 0; }
+    :focus-visible { outline: 3px solid #1a56db; outline-offset: 2px; }
+    header nav { display: flex; gap: 12px; padding: 12px; background: #ffe600; }
+    .card { border: 1px solid #ddd; padding: 16px; margin: 16px; }
+    .gris { color: #595959; }
+    .btn { background: #1a56db; color: white; padding: 10px; border: 0; font: inherit; cursor: pointer; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Principal">
+      <img src="logo.png" alt="Tienda" width="60" height="20">
+      <a href="/ofertas">Ofertas</a>
+      <a href="/carrito" aria-label="Carrito"><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <h1>Checkout</h1>
+    <section class="card">
+      <h2>Zapatillas Runner X</h2>
+      <p class="gris">Envío gratis a todo el país</p>
+      <a href="/p/1">Ver más<span class="sr-only"> sobre Zapatillas Runner X</span></a>
+    </section>
+    <form class="card" onsubmit="event.preventDefault()">
+      <h2>Tus datos</h2>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email">
+      <label for="cp">Código postal</label>
+      <input id="cp" type="text" autocomplete="postal-code">
+      <button type="submit" class="btn">Comprar ahora</button>
+    </form>
+  </main>
+</body>
+</html>
