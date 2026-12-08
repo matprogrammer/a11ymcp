@@ -1,0 +1,9 @@
+{
+  "url": "examples/flow-roto.html",
+  "steps": [
+    { "action": "click", "selector": "#add", "label": "Agregar al carrito" },
+    { "action": "click", "selector": "#open-cart", "label": "Abrir el carrito" },
+    { "action": "click", "selector": "#close-cart", "label": "Cerrar el carrito" },
+    { "action": "click", "selector": "#checkout button[type=submit]", "label": "Enviar el formulario vacío" }
+  ]
+}

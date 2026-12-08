@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Producto · Tienda</title>
+  <style>
+    html { scroll-padding-top: 140px; }
+    body { font-family: system-ui; margin: 0; }
+    header { position: sticky; top: 0; height: 120px; background: #1e293b; color: #fff; padding: 0 16px; display: flex; align-items: center; gap: 16px; z-index: 10; }
+    header a { color: #fff; }
+    main { padding: 16px; }
+    .promo { max-width: 900px; background: #fef3c7; padding: 12px; }
+    .badge { min-height: 20px; display: inline-block; background: #e0e7ff; padding: 0 8px; font-size: 14px; }
+    .spinner { width: 16px; height: 16px; border: 3px solid #1e293b; border-top-color: transparent; border-radius: 50%; display: inline-block; }
+    @media (prefers-reduced-motion: no-preference) { .spinner { animation: spin 1s linear 3; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast { margin-top: 8px; color: #166534; }
+    dialog { width: 300px; }
+    .error { color: #b91c1c; }
+    :focus-visible { outline: 3px solid #1a56db; outline-offset: 2px; }
+    .spacer { height: 1600px; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Tienda</strong>
+    <nav aria-label="Principal"><a href="#">Inicio</a> <a href="#">Ofertas</a></nav>
+  </header>
+  <main>
+    <h1>Zapatillas Runner X</h1>
+    <div class="promo">Promo: 30% off pagando con tarjeta en 6 cuotas sin interés, solo por hoy y hasta agotar stock.</div>
+    <p><span class="badge">Envío gratis a todo el país en 24 horas hábiles</span> <span class="spinner" aria-hidden="true"></span></p>
+
+    <button id="add" onclick="document.getElementById('msg').textContent = 'Agregado al carrito'">Agregar al carrito</button>
+    <div id="msg" class="toast" role="status"></div>
+
+    <button id="open-cart" onclick="document.getElementById('cart').showModal()">Ver carrito</button>
+
+    <form id="checkout" onsubmit="event.preventDefault(); validate();" novalidate>
+      <h2>Tus datos</h2>
+      <label for="email">Email</label>
+      <input id="email" type="email" aria-describedby="email-msg">
+      <div id="email-msg" class="error" role="alert"></div>
+      <button type="submit">Continuar</button>
+    </form>
+    <div class="spacer"></div>
+    <a href="#" id="bottom">Términos y condiciones</a>
+  </main>
+
+  <dialog id="cart" aria-labelledby="cart-title">
+    <h2 id="cart-title">Carrito</h2>
+    <p>1 × Zapatillas Runner X</p>
+    <button id="close-cart" onclick="document.getElementById('cart').close()">Cerrar</button>
+  </dialog>
+
+  <script>
+    function validate() {
+      const email = document.getElementById('email');
+      if (!email.value.includes('@')) {
+        email.setAttribute('aria-invalid', 'true');
+        document.getElementById('email-msg').textContent = 'Ingresá un email válido';
+      }
+    }
+  </script>
+</body>
+</html>

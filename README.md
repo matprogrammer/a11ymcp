@@ -1,18 +1,19 @@
 # a11y-agent-mcp
 
 [![npm version](https://img.shields.io/npm/v/a11y-agent-mcp?color=1a56db)](https://www.npmjs.com/package/a11y-agent-mcp)
+[![CI](https://github.com/matprogrammer/a11ymcp/actions/workflows/ci.yml/badge.svg)](https://github.com/matprogrammer/a11ymcp/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/node/v/a11y-agent-mcp)](package.json)
 
 **English** · [Español](README.es.md)
 
-An MCP server that lets your AI coding agent (Claude Code, Cursor, VS Code, Windsurf…) **check and fix web accessibility while it writes UI**. You don't need to know accessibility: the agent audits the page, fixes the code, and tells you who each fix helps.
+An MCP server (and CLI) that lets your AI coding agent (Claude Code, Cursor, VS Code, Windsurf…) **check and fix web accessibility while it writes UI**. You don't need to know accessibility: the agent audits the page, fixes the code, and tells you who each fix helps.
 
 ## Why
 
-Automated checkers like axe-core only catch part of the problems. The ones that really lock people out are about **using** the page: can you reach every control with the keyboard? Can you see where focus is? Does the modal close with Escape? What does a screen reader actually announce?
+Automated checkers like axe-core only catch part of the problems. The ones that really lock people out are about **using** the page: can you reach every control with the keyboard? Can you see where focus is? When a modal opens, does focus move into it? Is "Added to cart" announced? What does a screen reader actually say?
 
-a11y-agent-mcp runs axe-core **and** walks the page like a keyboard and screen reader user would, so your agent catches what axe can't see.
+a11y-agent-mcp runs axe-core **and** walks the page and its flows like a keyboard and screen reader user would, so your agent catches what axe can't see.
 
 ## Example
 
@@ -20,22 +21,29 @@ A checkout where the "Pay now" button is a `<div>` with an `onclick`. axe-core s
 
 ```
 audit_page
-✅ axe-core no encontró violaciones automáticas.
+✅ axe-core found no automated violations.
 ```
 
 `keyboard_walk` tabs through the page and finds that nobody without a mouse can pay:
 
 ```
 keyboard_walk
-### 🔴 No se puede usar con teclado: `main > div` ("Pay now")
-- Parece clickeable (cursor pointer u onclick) pero no recibe foco con Tab.
-- Cómo arreglarlo: Usá `<button>` (o `<a href>` si navega). Si tiene que ser un div:
-  `role="button" tabindex="0"` y manejar Enter y Espacio.
+### 🔴 1 clickable element can't be used with a keyboard
+- They look clickable (pointer cursor or onclick) but never receive focus with Tab.
+- How to fix: Use `<button>` (or `<a href>` if it navigates). If it must be a div:
+  `role="button" tabindex="0"` and handle Enter and Space.
 ```
 
-Your agent reads this, swaps the `<div>` for a `<button>`, runs the tool again, and tells you what it fixed.
+And `check_flow` walks the cart flow with the keyboard:
 
-> Reports are currently in Spanish. English output is on the roadmap.
+```
+## ⚠️ 2. Open the cart ⌨️
+### 🔴 A dialog opened (div "Cart") but focus stayed outside
+## ⚠️ 3. Close the cart ⌨️
+### 🟠 Focus was lost when the dialog closed
+```
+
+Your agent reads this, fixes the code, runs the tools again, and tells you what it fixed.
 
 ## Install
 
@@ -67,18 +75,43 @@ code --add-mcp '{"name":"a11y","command":"npx","args":["-y","a11y-agent-mcp"]}'
 }
 ```
 
-Then ask your agent something like: *"Using the a11y MCP, audit the accessibility of http://localhost:3000/ and list the issues by priority. Don't change any code yet."*
+Then ask your agent something like: *"Using the a11y MCP, audit the accessibility of http://localhost:3000/ and list the issues by priority. Don't change any code yet."* Or use the built-in prompt: `/a11y-fix` in Claude Code.
 
 ## Tools
 
 | Tool | What it does | What it catches that axe can't |
 |---|---|---|
-| `audit_page` | axe-core (WCAG 2.2 A/AA), explained as human impact: who is affected and how to fix it | — |
-| `keyboard_walk` | Tabs through the page like someone who doesn't use a mouse | Clickable divs you can't reach, invisible focus, focus traps, focus order jumps, modals that don't close with Escape |
-| `screen_reader_transcript` | The accessibility tree, i.e. what VoiceOver or NVDA perceive | Heading structure, missing landmarks, unnamed controls, vague links ("Read more" ×N) |
-| `check_contrast` | WCAG contrast between two colors, without opening the page | Suggests the closest shade that passes AA/AAA (changing the text or the background), so the agent picks a color instead of guessing |
+| `audit_page` | axe-core (WCAG 2.2 AA by default, or EN 301 549 / AAA), explained as human impact, with a score and an optional annotated screenshot | — |
+| `keyboard_walk` | Tabs (and Shift+Tabs) through the page like someone who doesn't use a mouse | Clickable divs you can't reach, invisible focus, focus hidden behind sticky headers or banners (WCAG 2.2), focus traps, order jumps, positive tabindex, missing skip link, modals that don't close with Escape |
+| `check_flow` | Runs a user flow step by step, performing clicks **with the keyboard** | Steps that need a mouse, focus not moving into modals or lost when they close, status/error messages not announced, form errors not linked to fields, new violations in each state |
+| `screen_reader_transcript` | The accessibility tree, or a linear transcript of what VoiceOver/NVDA would read | Heading outline, missing landmarks, unnamed controls, alt texts that are file names, vague links ("Read more" ×N) |
+| `check_visual` | Zoom/reflow at 320px, text spacing, motion | Horizontal scroll at 400% zoom, text clipped by fixed heights, animations ignoring "reduce motion", autoplaying audio |
+| `audit_site` | Crawls several pages and aggregates the results | Which problems are everywhere and come from shared components (fix once, fix all); broken links |
+| `check_contrast` | WCAG contrast between two colors, no page needed | Suggests the closest shade that passes AA/AAA, so the agent picks a color instead of guessing |
+| `check_palette` | Contrast matrix of a set of design tokens | Which token pairs are safe for text, which only for large text/icons |
 
-The first three take a `url` (including `http://localhost:…` and `file://…`) or an `html` snippet, plus `viewport: "mobile" | "desktop"`.
+### Common options
+
+Every page tool accepts:
+
+| Option | Use |
+|---|---|
+| `url` / `html` | `http://localhost:…`, `https://…`, `file://…`, a local `.html` path, or an HTML snippet |
+| `actions` | Steps to run **before** analyzing: open a modal, a menu, log in, trigger validation errors. `[{ "action": "click", "selector": "text=Add to cart" }]` |
+| `viewport` | `desktop` · `tablet` · `mobile` |
+| `color_scheme` | `dark` to check dark mode |
+| `reduced_motion` | Emulate `prefers-reduced-motion` |
+| `wait_for` / `wait_ms` | Wait for an element or a delay (apps that render late) |
+| `storage_state` / `headers` | Logged-in pages (Playwright storageState) or auth headers for staging |
+| `lang` | `en` · `es` (reports in English or Spanish) |
+| `format` | `markdown` (default) · `json` |
+
+Selectors are Playwright selectors: CSS (`#pay`), text (`text=Pay now`) or role (`role=button[name="Pay now"]`).
+
+### Prompts and resources
+
+- **Prompts**: `a11y-fix` (audit → fix → verify loop) and `a11y-review` (report only, no code changes).
+- **Resources**: `a11y://rules` (plain-language catalog of 104 rules) and `a11y://checklist` (what still needs a human).
 
 ### Permissions
 
@@ -88,6 +121,38 @@ The first time your agent uses each tool, your client will ask for permission. A
 { "permissions": { "allow": ["mcp__a11y"] } }
 ```
 
+## CLI and CI
+
+The same engine runs from the terminal, so you can gate pull requests:
+
+```bash
+npx a11y-agent-mcp all http://localhost:3000            # audit + keyboard + screen reader + visual
+npx a11y-agent-mcp audit http://localhost:3000/checkout --standard en301549 --screenshot audit.jpg
+npx a11y-agent-mcp flow checkout-flow.json               # { "url": "...", "steps": [...] }
+npx a11y-agent-mcp site https://staging.example.com --max-pages 20 --json --out a11y.json
+npx a11y-agent-mcp contrast "#8272cf" "#ffffff"
+npx a11y-agent-mcp --help
+```
+
+Exit code is `1` when there are issues of the `--fail-on` severity or worse (`critical`, `serious` (default), `moderate`, `minor`, `none`), `2` on errors.
+
+GitHub Actions example:
+
+```yaml
+- run: npm run build && (npm start &) && npx wait-on http://localhost:3000
+- run: npx -y a11y-agent-mcp all http://localhost:3000 --fail-on serious --out a11y-report.md
+```
+
+## Configuration
+
+| Variable | Effect |
+|---|---|
+| `A11YMCP_LANG` | Default report language (`en` / `es`). Otherwise the system language is used. |
+| `A11YMCP_BROWSER_PATH` | Path to a Chrome/Chromium executable. |
+| `A11YMCP_HEADLESS=0` | Show the browser window (debug flows). |
+| `A11YMCP_TIMEOUT_MS` | Page load timeout (default 30000). |
+| `A11YMCP_NO_SYSTEM_BROWSER=1` | Don't use the system Chrome/Edge. |
+
 ## Privacy
 
 The server runs **on your machine**, so it can test your `localhost`. Your code and pages never leave your computer.
@@ -96,7 +161,7 @@ The server runs **on your machine**, so it can test your `localhost`. Your code 
 
 a11y-agent-mcp needs a Chromium-based browser and looks for one in this order:
 
-1. `A11YMCP_BROWSER_PATH`, if set (path to a Chrome or Chromium executable).
+1. `A11YMCP_BROWSER_PATH`, if set.
 2. Playwright's Chromium, if already installed.
 3. **Google Chrome or Microsoft Edge** installed on your machine (most common: nothing to download).
 4. If none is found, it downloads Chromium once (~100 MB).
@@ -105,13 +170,12 @@ a11y-agent-mcp needs a Chromium-based browser and looks for one in this order:
 
 ```bash
 npm install
-npm run build
-npm run test:smoke                            # runs the 3 tools on examples/checkout-roto.html
-npm run test:smoke -- http://localhost:3000   # or on your app
+npm test                                      # build + unit and end-to-end tests
+npm run test:smoke -- http://localhost:3000   # run the main tools on your app
 npm run inspect                               # MCP Inspector: web UI to call the tools by hand
 ```
 
-`examples/checkout-roto.html` has the typical e-commerce mistakes. `examples/checkout-ok.html` is the fixed version and should report 0 issues, so it doubles as a false-positive test.
+The `examples/` folder has broken pages (`*-roto.html`) and their fixed versions (`*-ok.html`). The fixed ones must report 0 issues, so they double as false-positive tests.
 
 To use your local copy in Claude Code instead of the published one:
 
@@ -123,10 +187,10 @@ claude mcp add a11y -- node /absolute/path/to/a11y-mcp/dist/index.js
 
 ## Roadmap
 
-- [ ] English reports (`lang` option)
-- [ ] `check_flow`: walk a whole flow ("add to cart and pay") with the keyboard only
-- [x] `check_contrast` tool (0.1.2)
-- [ ] Focus screenshots at each step
+- [x] English reports (0.2.0)
+- [x] `check_flow`: walk a whole flow with the keyboard only (0.2.0)
+- [x] Screenshots with failing elements and tab order (0.2.0)
+- [x] CLI for CI (0.2.0)
 - [ ] Static analysis of JSX/TSX without running the app
 - [ ] Listing in the official MCP Registry and directories
 - [ ] Same engine as a GitHub App that comments on pull requests

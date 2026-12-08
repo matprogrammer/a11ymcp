@@ -1,7 +1,7 @@
 {
   "name": "a11y-agent-mcp",
-  "version": "0.1.2",
-  "description": "MCP server that lets AI coding agents audit and fix web accessibility: axe-core (WCAG 2.2), keyboard-only walk, screen reader transcript and color contrast checks.",
+  "version": "0.2.0",
+  "description": "MCP server and CLI that let AI coding agents audit and fix web accessibility: axe-core (WCAG 2.2 / EN 301 549), keyboard-only walks, user flows with focus management, screen reader transcripts, reflow/zoom, motion and color contrast checks.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/matprogrammer/a11ymcp.git"
@@ -16,15 +16,18 @@
   },
   "files": [
     "dist",
-    "README.es.md"
+    "README.es.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
+    "test": "npm run build && node --test --test-concurrency=1 test/",
+    "test:unit": "npm run build && node --test test/unit.test.mjs",
     "test:smoke": "node scripts/smoke.mjs",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build && npm test"
   },
   "engines": {
     "node": ">=22.12"
@@ -51,6 +54,12 @@
     "screen-reader",
     "keyboard",
     "claude",
-    "cursor"
+    "cursor",
+    "wcag-2.2",
+    "en-301-549",
+    "european-accessibility-act",
+    "ci",
+    "focus-management",
+    "reflow"
   ]
 }
