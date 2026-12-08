@@ -65,7 +65,7 @@ code --add-mcp '{"name":"a11y","command":"npx","args":["-y","a11y-agent-mcp"]}'
 }
 ```
 
-Después pedile al agente, por ejemplo: *"Revisá la accesibilidad de http://localhost:3000/checkout y arreglá lo que encuentres"*.
+Después pedile al agente, por ejemplo: *"Usando el MCP a11y, auditá la accesibilidad de http://localhost:3000/ y decime los problemas por prioridad. No cambies código todavía"*.
 
 ## Tools
 
@@ -74,8 +74,17 @@ Después pedile al agente, por ejemplo: *"Revisá la accesibilidad de http://loc
 | `audit_page` | axe-core (WCAG 2.2 A/AA) explicado como impacto humano: a quién afecta y cómo arreglarlo | — |
 | `keyboard_walk` | Recorre la página con Tab como alguien que no usa mouse | Divs clickeables inalcanzables, foco invisible, trampas de foco, saltos en el orden, modales que no cierran con Escape |
 | `screen_reader_transcript` | El árbol de accesibilidad: lo que perciben VoiceOver o NVDA | Estructura de títulos, regiones faltantes, controles sin nombre, links ambiguos ("Ver más" ×N) |
+| `check_contrast` | Contraste WCAG entre dos colores, sin abrir la página | Sugiere el tono más parecido que cumple AA/AAA (cambiando el texto o el fondo), para elegir un color en vez de adivinarlo |
 
-Todas aceptan `url` (incluye `http://localhost:…` y `file://…`) o un fragmento `html`, además de `viewport: "mobile" | "desktop"`.
+Las tres primeras aceptan `url` (incluye `http://localhost:…` y `file://…`) o un fragmento `html`, además de `viewport: "mobile" | "desktop"`.
+
+### Permisos
+
+La primera vez que el agente use cada tool, tu cliente te va a pedir permiso. Todas son **de solo lectura**: abren la página en un navegador invisible y la analizan, sin modificar archivos ni enviar datos. En Claude Code podés aprobarlas todas de una vez agregando esto a `~/.claude/settings.json`:
+
+```json
+{ "permissions": { "allow": ["mcp__a11y"] } }
+```
 
 ## Privacidad
 
@@ -123,6 +132,7 @@ En paquetes nuevos npm usa "staged publishing": la versión queda en espera hast
 
 - [ ] Reportes en inglés (opción `lang`)
 - [ ] `check_flow`: recorrer un flujo completo ("agregar al carrito y pagar") solo con teclado
+- [x] Tool `check_contrast` (0.1.2)
 - [ ] Screenshot del foco en cada paso
 - [ ] Análisis estático de JSX/TSX sin levantar la app
 - [ ] Registro en el MCP Registry oficial y directorios

@@ -67,7 +67,7 @@ code --add-mcp '{"name":"a11y","command":"npx","args":["-y","a11y-agent-mcp"]}'
 }
 ```
 
-Then ask your agent something like: *"Check the accessibility of http://localhost:3000/checkout and fix what you find."*
+Then ask your agent something like: *"Using the a11y MCP, audit the accessibility of http://localhost:3000/ and list the issues by priority. Don't change any code yet."*
 
 ## Tools
 
@@ -76,8 +76,17 @@ Then ask your agent something like: *"Check the accessibility of http://localhos
 | `audit_page` | axe-core (WCAG 2.2 A/AA), explained as human impact: who is affected and how to fix it | — |
 | `keyboard_walk` | Tabs through the page like someone who doesn't use a mouse | Clickable divs you can't reach, invisible focus, focus traps, focus order jumps, modals that don't close with Escape |
 | `screen_reader_transcript` | The accessibility tree, i.e. what VoiceOver or NVDA perceive | Heading structure, missing landmarks, unnamed controls, vague links ("Read more" ×N) |
+| `check_contrast` | WCAG contrast between two colors, without opening the page | Suggests the closest shade that passes AA/AAA (changing the text or the background), so the agent picks a color instead of guessing |
 
-All tools take a `url` (including `http://localhost:…` and `file://…`) or an `html` snippet, plus `viewport: "mobile" | "desktop"`.
+The first three take a `url` (including `http://localhost:…` and `file://…`) or an `html` snippet, plus `viewport: "mobile" | "desktop"`.
+
+### Permissions
+
+The first time your agent uses each tool, your client will ask for permission. All tools are **read-only**: they open the page in a headless browser and analyze it, without changing files or sending data anywhere. In Claude Code you can approve them all at once by adding this to `~/.claude/settings.json`:
+
+```json
+{ "permissions": { "allow": ["mcp__a11y"] } }
+```
 
 ## Privacy
 
@@ -116,6 +125,7 @@ claude mcp add a11y -- node /absolute/path/to/a11y-mcp/dist/index.js
 
 - [ ] English reports (`lang` option)
 - [ ] `check_flow`: walk a whole flow ("add to cart and pay") with the keyboard only
+- [x] `check_contrast` tool (0.1.2)
 - [ ] Focus screenshots at each step
 - [ ] Static analysis of JSX/TSX without running the app
 - [ ] Listing in the official MCP Registry and directories

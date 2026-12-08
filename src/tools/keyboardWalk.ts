@@ -92,11 +92,19 @@ async function walk(page: Page, maxSteps: number) {
     const all = [...document.querySelectorAll("*")];
     const baseline: Record<string, string> = {};
     const selectors: Record<string, string> = {};
+    // Separamos visibles de ocultos: menús cerrados, modales sin abrir, etc. no cuentan como "faltantes".
+    const visibleIdx: number[] = [];
+    let hiddenCount = 0;
     all.forEach((el, i) => {
       if (isFocusable(el)) {
         el.setAttribute(IDX, String(i));
         baseline[i] = styleKey(el);
         selectors[i] = selectorOf(el);
+        const s = getComputedStyle(el);
+        const hidden = !isVisible(el) || s.opacity === "0" || !!el.closest('[aria-hidden="true"], [inert]');
+        if (hidden) hiddenCount++;
+        // Los radios de un grupo comparten una sola parada de Tab (se navegan con flechas).
+        else if (!(el as HTMLInputElement).matches('input[type="radio"]')) visibleIdx.push(i);
       }
     });
 
@@ -114,7 +122,7 @@ async function walk(page: Page, maxSteps: number) {
         });
       }
     }
-    return { baseline, selectors, unreachable, focusableCount: Object.keys(baseline).length };
+    return { baseline, selectors, unreachable, visibleIdx, hiddenCount };
   }, IDX);
 
   // 2) Recorrido con Tab.
@@ -265,6 +273,23 @@ function format(where: string, r: Awaited<ReturnType<typeof walk>>) {
     });
   }
 
+  // Enfocables visibles que Tab nunca alcanzó (solo tiene sentido si el recorrido terminó normalmente).
+  if (r.reachedEnd && !r.trap) {
+    const reached = new Set(r.stops.map((s) => s.idx));
+    const missed = r.pre.visibleIdx.filter((i) => !reached.has(i));
+    if (missed.length) {
+      issues.push({
+        severity: "🟡",
+        title: `${missed.length} elemento(s) visible(s) que Tab no alcanzó`,
+        detail:
+          "Están en pantalla y parecen enfocables, pero el recorrido terminó sin pasar por ellos: " +
+          missed.slice(0, 8).map((i) => `\`${r.pre.selectors[i]}\``).join(", ") +
+          ". Puede ser un iframe, un `tabindex` mal puesto o JavaScript que mueve el foco.",
+        fix: "Revisá si alguien que usa solo teclado necesita llegar ahí. Si no, que no sea enfocable.",
+      });
+    }
+  }
+
   if (!r.reachedEnd && !r.trap) {
     issues.push({
       severity: "🟡",
@@ -278,7 +303,11 @@ function format(where: string, r: Awaited<ReturnType<typeof walk>>) {
   out.push(`# Recorrido con teclado: ${where}`);
   out.push("");
   out.push(
-    `Presioné Tab ${r.stops.length} veces. Hay ${r.pre.focusableCount} elementos enfocables en el DOM.` +
+    `Presioné Tab ${r.stops.length} ${r.stops.length === 1 ? "vez" : "veces"}. ` +
+      `Hay ${r.pre.visibleIdx.length} elemento(s) enfocable(s) visible(s)` +
+      (r.pre.hiddenCount
+        ? ` y ${r.pre.hiddenCount} oculto(s) (menús cerrados, modales sin abrir, etc.), que no cuentan como problema.`
+        : ".") +
       (r.escape === "closes" ? " El modal abierto se cierra correctamente con Escape ✅." : ""),
   );
   out.push("");

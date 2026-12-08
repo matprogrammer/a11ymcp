@@ -16,6 +16,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { closeBrowser } from "./browser.js";
 import { registerAuditPage } from "./tools/auditPage.js";
+import { registerCheckContrast } from "./tools/checkContrast.js";
 import { registerKeyboardWalk } from "./tools/keyboardWalk.js";
 import { registerScreenReader } from "./tools/screenReader.js";
 
@@ -29,7 +30,8 @@ const server = new McpServer(
     instructions:
       "Herramientas de accesibilidad web. Después de crear o modificar UI, verificala con " +
       "`audit_page` (reglas WCAG automáticas), `keyboard_walk` (uso solo con teclado) y " +
-      "`screen_reader_transcript` (lo que percibe un lector de pantalla). Corregí los problemas " +
+      "`screen_reader_transcript` (lo que percibe un lector de pantalla). Antes de cambiar un color, " +
+      "elegí uno que cumpla con `check_contrast` en vez de adivinar. Corregí los problemas " +
       "en el código, volvé a correr las tools y explicale brevemente al usuario qué arreglaste y a quién beneficia.",
   },
 );
@@ -37,6 +39,7 @@ const server = new McpServer(
 registerAuditPage(server);
 registerKeyboardWalk(server);
 registerScreenReader(server);
+registerCheckContrast(server);
 
 const shutdown = async () => {
   await closeBrowser().catch(() => {});

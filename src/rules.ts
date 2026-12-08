@@ -43,7 +43,7 @@ export const RULES: Record<string, RuleInfo> = {
   "color-contrast": {
     impacto: "El texto es difícil o imposible de leer.",
     afecta: "Personas con baja visión, daltonismo, adultos mayores, y cualquiera mirando el celular al sol.",
-    fix: "Subí el contraste a 4.5:1 para texto normal o 3:1 para texto grande (≥24px o ≥19px bold).",
+    fix: "Subí el contraste a 4.5:1 para texto normal o 3:1 para texto grande (≥24px o ≥19px bold). Usá `check_contrast` para encontrar el tono más parecido que cumple.",
   },
   "html-has-lang": {
     impacto: "El lector de pantalla puede leer el contenido con la pronunciación de otro idioma.",

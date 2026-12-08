@@ -1,7 +1,7 @@
 {
   "name": "a11y-agent-mcp",
-  "version": "0.1.1",
-  "description": "MCP server that lets AI coding agents audit and fix web accessibility: axe-core (WCAG 2.2), keyboard-only walk and screen reader transcript.",
+  "version": "0.1.2",
+  "description": "MCP server that lets AI coding agents audit and fix web accessibility: axe-core (WCAG 2.2), keyboard-only walk, screen reader transcript and color contrast checks.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/matprogrammer/a11ymcp.git"
