@@ -2,6 +2,14 @@
   "name": "a11ymcp",
   "version": "0.1.0",
   "description": "MCP server that lets AI coding agents audit and fix web accessibility: axe-core (WCAG 2.2), keyboard-only walk and screen reader transcript. Explicaciones en español.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matprogrammer/a11ymcp.git"
+  },
+  "homepage": "https://github.com/matprogrammer/a11ymcp#readme",
+  "bugs": {
+    "url": "https://github.com/matprogrammer/a11ymcp/issues"
+  },
   "type": "module",
   "bin": {
     "a11ymcp": "dist/index.js"
