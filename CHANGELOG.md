@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+- README: "How to use it" section with ready-to-copy example requests.
+- README: correct names of the MCP prompts in Claude Code (`/mcp__a11y__a11y-fix`, `/mcp__a11y__a11y-review`).
+- CI: test script works on Node 22+.
+
 ## 0.2.0
 
 ### New tools
