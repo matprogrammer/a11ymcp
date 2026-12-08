@@ -1,10 +1,45 @@
 # a11y-agent-mcp
 
-Servidor MCP que le da a tu agente de código (Claude Code, Cursor, VS Code, Windsurf…) la capacidad de **verificar y corregir accesibilidad** mientras escribe UI. No hace falta saber de accesibilidad: el agente audita, arregla y te explica a quién beneficia cada cambio.
+[![npm version](https://img.shields.io/npm/v/a11y-agent-mcp?color=1a56db)](https://www.npmjs.com/package/a11y-agent-mcp)
+[![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![node](https://img.shields.io/node/v/a11y-agent-mcp)](package.json)
 
-## Instalación
+**English** · [Español](README.es.md)
 
-Requiere **Node 22.12 o superior**.
+An MCP server that lets your AI coding agent (Claude Code, Cursor, VS Code, Windsurf…) **check and fix web accessibility while it writes UI**. You don't need to know accessibility: the agent audits the page, fixes the code, and tells you who each fix helps.
+
+## Why
+
+Automated checkers like axe-core only catch part of the problems. The ones that really lock people out are about **using** the page: can you reach every control with the keyboard? Can you see where focus is? Does the modal close with Escape? What does a screen reader actually announce?
+
+a11y-agent-mcp runs axe-core **and** walks the page like a keyboard and screen reader user would, so your agent catches what axe can't see.
+
+## Example
+
+A checkout where the "Pay now" button is a `<div>` with an `onclick`. axe-core says it's fine:
+
+```
+audit_page
+✅ axe-core no encontró violaciones automáticas.
+```
+
+`keyboard_walk` tabs through the page and finds that nobody without a mouse can pay:
+
+```
+keyboard_walk
+### 🔴 No se puede usar con teclado: `main > div` ("Pay now")
+- Parece clickeable (cursor pointer u onclick) pero no recibe foco con Tab.
+- Cómo arreglarlo: Usá `<button>` (o `<a href>` si navega). Si tiene que ser un div:
+  `role="button" tabindex="0"` y manejar Enter y Espacio.
+```
+
+Your agent reads this, swaps the `<div>` for a `<button>`, runs the tool again, and tells you what it fixed.
+
+> Reports are currently in Spanish. English output is on the roadmap.
+
+## Install
+
+Requires **Node 22.12+**.
 
 **Claude Code**
 
@@ -12,7 +47,17 @@ Requiere **Node 22.12 o superior**.
 claude mcp add a11y -- npx -y a11y-agent-mcp
 ```
 
-**Cursor, VS Code, Windsurf, Claude Desktop**: agregá esto a la configuración de MCP:
+**Cursor**
+
+[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=a11y&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImExMXktYWdlbnQtbWNwIl19)
+
+**VS Code**
+
+```bash
+code --add-mcp '{"name":"a11y","command":"npx","args":["-y","a11y-agent-mcp"]}'
+```
+
+**Claude Desktop, Windsurf and other clients**: add this to your MCP config:
 
 ```json
 {
@@ -22,73 +67,60 @@ claude mcp add a11y -- npx -y a11y-agent-mcp
 }
 ```
 
-Después pedile al agente, por ejemplo: *"Revisá la accesibilidad de http://localhost:3000/checkout y arreglá lo que encuentres"*.
-
-### Navegador
-
-a11y-agent-mcp necesita un navegador basado en Chromium y lo busca en este orden:
-
-1. `A11YMCP_BROWSER_PATH`, si la definís (ruta a un ejecutable de Chrome o Chromium).
-2. El Chromium de Playwright, si ya lo tenés instalado.
-3. **Google Chrome o Microsoft Edge** instalados en tu máquina (lo más común: no descarga nada).
-4. Si no encuentra ninguno, descarga Chromium una sola vez (~100 MB).
+Then ask your agent something like: *"Check the accessibility of http://localhost:3000/checkout and fix what you find."*
 
 ## Tools
 
-| Tool | Qué hace | Qué detecta que axe solo no ve |
+| Tool | What it does | What it catches that axe can't |
 |---|---|---|
-| `audit_page` | axe-core (WCAG 2.2 A/AA) con explicaciones en lenguaje de impacto humano | — |
-| `keyboard_walk` | Recorre la página con Tab como alguien sin mouse | Divs clickeables inalcanzables, foco invisible, trampas de foco, saltos de orden, modales que no cierran con Esc |
-| `screen_reader_transcript` | Árbol de accesibilidad (lo que oye VoiceOver/NVDA) | Estructura de títulos, regiones faltantes, links ambiguos ("Ver más" ×N) |
+| `audit_page` | axe-core (WCAG 2.2 A/AA), explained as human impact: who is affected and how to fix it | — |
+| `keyboard_walk` | Tabs through the page like someone who doesn't use a mouse | Clickable divs you can't reach, invisible focus, focus traps, focus order jumps, modals that don't close with Escape |
+| `screen_reader_transcript` | The accessibility tree, i.e. what VoiceOver or NVDA perceive | Heading structure, missing landmarks, unnamed controls, vague links ("Read more" ×N) |
 
-Todas aceptan `url` (incluye `http://localhost:…` y `file://…`) o `html` (un fragmento suelto), además de `viewport: "mobile" | "desktop"`.
+All tools take a `url` (including `http://localhost:…` and `file://…`) or an `html` snippet, plus `viewport: "mobile" | "desktop"`.
 
-> El servidor corre **en tu máquina**, así que puede analizar tu `localhost`. Tu código no sale de tu computadora.
+## Privacy
 
-## Desarrollo
+The server runs **on your machine**, so it can test your `localhost`. Your code and pages never leave your computer.
+
+## Browser
+
+a11y-agent-mcp needs a Chromium-based browser and looks for one in this order:
+
+1. `A11YMCP_BROWSER_PATH`, if set (path to a Chrome or Chromium executable).
+2. Playwright's Chromium, if already installed.
+3. **Google Chrome or Microsoft Edge** installed on your machine (most common: nothing to download).
+4. If none is found, it downloads Chromium once (~100 MB).
+
+## Development
 
 ```bash
 npm install
 npm run build
-npm run test:smoke                            # corre las 3 tools sobre examples/checkout-roto.html
-npm run test:smoke -- http://localhost:3000   # o sobre tu app
-npm run inspect                               # MCP Inspector: UI web para llamar las tools a mano
+npm run test:smoke                            # runs the 3 tools on examples/checkout-roto.html
+npm run test:smoke -- http://localhost:3000   # or on your app
+npm run inspect                               # MCP Inspector: web UI to call the tools by hand
 ```
 
-Para usar tu copia local en Claude Code en vez de la publicada:
+`examples/checkout-roto.html` has the typical e-commerce mistakes. `examples/checkout-ok.html` is the fixed version and should report 0 issues, so it doubles as a false-positive test.
+
+To use your local copy in Claude Code instead of the published one:
 
 ```bash
-claude mcp add a11y -- node /ruta/absoluta/a11y-mcp/dist/index.js
+claude mcp add a11y -- node /absolute/path/to/a11y-mcp/dist/index.js
 ```
 
-`examples/checkout-roto.html` tiene los errores típicos de un e-commerce. `examples/checkout-ok.html` es la versión corregida y debería dar 0 problemas, así que sirve como test de falsos positivos.
-
-### Estructura
-
-```
-src/
-  index.ts              # crea el McpServer, registra tools, transporte stdio
-  browser.ts            # búsqueda/descarga de navegador + parámetros comunes (url/html/viewport)
-  rules.ts              # reglas de axe traducidas a "qué pasa / a quién afecta / cómo arreglar"
-  tools/
-    auditPage.ts
-    keyboardWalk.ts
-    screenReader.ts
-```
-
-> Regla de oro de MCP por stdio: **nunca escribir en stdout** (`console.log`, ni procesos hijos). stdout es el canal del protocolo. Usá `console.error`.
-
-### Publicar una versión
-
-```bash
-npm version patch   # o minor / major
-npm publish         # compila solo gracias a prepublishOnly
-```
+> Golden rule for stdio MCP servers: **never write to stdout** (`console.log`, child processes). stdout is the protocol channel. Use `console.error`.
 
 ## Roadmap
 
-- [ ] `check_flow`: recorrer un flujo completo ("agregar al carrito y pagar") solo con teclado
-- [ ] Screenshot del foco en cada paso (devolver `image` en el content)
-- [ ] Análisis estático de JSX/TSX sin levantar la app
-- [ ] Registro en el MCP Registry oficial y directorios
-- [ ] Mismo motor como GitHub App que comenta en PRs
+- [ ] English reports (`lang` option)
+- [ ] `check_flow`: walk a whole flow ("add to cart and pay") with the keyboard only
+- [ ] Focus screenshots at each step
+- [ ] Static analysis of JSX/TSX without running the app
+- [ ] Listing in the official MCP Registry and directories
+- [ ] Same engine as a GitHub App that comments on pull requests
+
+## License
+
+[MIT](LICENSE)

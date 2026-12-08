@@ -11,6 +11,7 @@
  *  - Cuando el modelo decide usar una, el cliente manda `tools/call` y nosotros
  *    devolvemos `content` (texto, imágenes, etc.).
  */
+import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { closeBrowser } from "./browser.js";
@@ -18,8 +19,11 @@ import { registerAuditPage } from "./tools/auditPage.js";
 import { registerKeyboardWalk } from "./tools/keyboardWalk.js";
 import { registerScreenReader } from "./tools/screenReader.js";
 
+// La versión sale del package.json (dist/index.js → ../package.json), así no se desincroniza.
+const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
+
 const server = new McpServer(
-  { name: "a11y-agent-mcp", version: "0.1.0" },
+  { name: "a11y-agent-mcp", version },
   {
     // Las instrucciones se le pasan al modelo cuando se conecta el servidor.
     instructions:
